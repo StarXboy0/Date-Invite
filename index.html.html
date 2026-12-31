@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إلى ست الناس وست الحريم - نطلع سوا؟</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Amiri for romantic headings, Tajawal for clean body text -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        blush: '#FFF7F5',
+                        roseDeep: '#A63A50',
+                        roseSoft: '#D97A8B',
+                        goldSubtle: '#D4AF37',
+                        creamCard: '#FFFDFC'
+                    },
+                    fontFamily: {
+                        amiri: ['Amiri', 'serif'],
+                        tajawal: ['Tajawal', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom animations & styles */
+        body {
+            background-color: #FFF7F5;
+            font-family: 'Tajawal', sans-serif;
+            overflow-x: hidden;
+            color: #4A2C2A;
+        }
+
+        /* Floating Hearts Background Canvas */
+        #hearts-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .floating-heart {
+            position: absolute;
+            bottom: -40px;
+            opacity: 0;
+            animation: floatUp linear forwards;
+            user-select: none;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) scale(0.6) rotate(0deg);
+                opacity: 0;
+            }
+            15% {
+                opacity: 0.65;
+            }
+            85% {
+                opacity: 0.45;
+            }
+            100% {
+                transform: translateY(-110vh) scale(1.15) rotate(25deg);
+                opacity: 0;
+            }
+        }
+
+        /* Envelope Screen Styling */
+        #envelope-screen {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at center, #FFF9F7 0%, #FDEAE6 100%);
+            z-index: 50;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.9s ease, transform 0.9s ease;
+        }
+
+        #envelope-screen.opened {
+            opacity: 0;
+            transform: scale(1.08);
+            pointer-events: none;
+        }
+
+        .envelope-wrapper {
+            position: relative;
+            width: 310px;
+            max-width: 90vw;
+            height: 210px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .envelope-wrapper:hover {
+            transform: translateY(-4px);
+        }
+
+        .envelope-body {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background: #FFFDFC;
+            border-radius: 14px;
+            box-shadow: 0 20px 45px rgba(166, 58, 80, 0.18);
+            border: 1.5px solid rgba(212, 175, 55, 0.4);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 55%;
+            background: linear-gradient(135deg, #F9E5E2 0%, #F3D1CC 100%);
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+            transform-origin: top center;
+            transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 2;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.35);
+        }
+
+        .envelope-wrapper.opening .envelope-flap {
+            transform: rotateX(180deg);
+        }
+
+        .wax-seal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -45%);
+            width: 66px;
+            height: 66px;
+            background: radial-gradient(circle at 30% 30%, #C84B63, #8F2B3F);
+            border-radius: 50%;
+            z-index: 3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 18px rgba(143, 43, 63, 0.45), inset 0 2px 4px rgba(255,255,255,0.25);
+            border: 2px solid rgba(212, 175, 55, 0.55);
+            transition: transform 0.4s ease, opacity 0.4s ease;
+        }
+
+        .envelope-wrapper.opening .wax-seal {
+            transform: translate(-50%, -45%) scale(1.25);
+            opacity: 0;
+        }
+
+        /* Polaroid Cards */
+        .polaroid-card {
+            background: #FFFFFF;
+            padding: 12px 12px 22px 12px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(166, 58, 80, 0.08);
+            border: 1px solid rgba(212, 175, 55, 0.25);
+            transition: transform 0.35s ease, box-shadow 0.35s ease;
+        }
+
+        .polaroid-card:hover {
+            transform: translateY(-6px) rotate(0deg) !important;
+            box-shadow: 0 16px 35px rgba(166, 58, 80, 0.16);
+        }
+
+        .polaroid-tilt-1 { transform: rotate(-1.5deg); }
+        .polaroid-tilt-2 { transform: rotate(1.5deg); }
+        .polaroid-tilt-3 { transform: rotate(1deg); }
+        .polaroid-tilt-4 { transform: rotate(-1.2deg); }
+
+        /* Editable Highlight in Edit Mode */
+        .edit-mode-active [contenteditable="true"] {
+            outline: 2px dashed rgba(166, 58, 80, 0.45);
+            outline-offset: 4px;
+            border-radius: 8px;
+            background-color: rgba(255, 240, 242, 0.55);
+        }
+
+        /* Runaway Button Transition */
+        #btn-think {
+            transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+        }
+
+        /* Confetti Burst Particle */
+        .burst-particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 60;
+            font-size: 1.5rem;
+            animation: burstOut 1.1s ease-out forwards;
+        }
+
+        @keyframes burstOut {
+            0% {
+                transform: translate(0, 0) scale(0.5);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--tx), var(--ty)) scale(1.2) rotate(var(--rot));
+                opacity: 0;
+            }
+        }
+
+        /* Custom subtle scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FFF7F5;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D97A8B;
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-roseSoft/30 selection:text-roseDeep">
+
+    <!-- Floating Hearts Background Layer -->
+    <div id="hearts-bg"></div>
+
+    <!-- Custom Toast Message Box (No alert/confirm) -->
+    <div id="toast-box" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] hidden bg-roseDeep text-white px-6 py-3 rounded-full shadow-xl font-medium text-sm flex items-center gap-2 transition-all duration-300">
+        <span id="toast-text">تم الحفظ بنجاح</span>
+    </div>
+
+    <!-- 1. Welcome Envelope Screen -->
+    <div id="envelope-screen">
+        <div class="text-center mb-8 px-4">
+            <p class="text-roseSoft font-medium tracking-wide text-sm mb-2">هدية صغيرة قبل نهاية السنة ✨</p>
+            <h1 class="font-amiri text-3xl sm:text-4xl font-bold text-roseDeep drop-shadow-sm">
+                إلى ست الناس وست الحريم
+            </h1>
+        </div>
+
+        <div id="envelope-trigger" class="envelope-wrapper" role="button" aria-label="افتحي الرسالة">
+            <div class="envelope-flap"></div>
+            <div class="wax-seal">
+                <svg class="w-8 h-8 text-white drop-shadow" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+            </div>
+            <div class="envelope-body">
+                <div class="mt-16">
+                    <p class="font-amiri text-xl font-bold text-roseDeep">رسالة خاصة ليكِ</p>
+                    <p class="text-xs text-roseSoft mt-1">اضغطي على القلب لفتح الهدية ❤️</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Container -->
+    <main id="main-content" class="relative z-10 min-h-screen opacity-0 transition-opacity duration-1000 pb-20">
+        
+        <!-- Top Bar with Edit Mode Toggle -->
+        <header class="w-full max-w-4xl mx-auto px-4 pt-6 flex items-center justify-between">
+            <div class="flex items-center gap-2 text-roseDeep/80 text-sm font-medium">
+                <span>✨</span>
+                <span>ديسمبر 2026</span>
+            </div>
+
+            <button id="toggle-edit-btn" class="px-4 py-2 rounded-full text-sm font-medium border border-goldSubtle/50 bg-creamCard/90 text-roseDeep shadow-sm hover:bg-roseDeep hover:text-white transition-all duration-300 flex items-center gap-2 cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/>
+                </svg>
+                <span id="edit-btn-label">تعديل النصوص والصور</span>
+            </button>
+        </header>
+
+        <!-- Edit Mode Hint Banner -->
+        <div id="edit-banner" class="hidden max-w-4xl mx-auto px-4 mt-4">
+            <div class="bg-roseDeep/10 border border-roseDeep/25 text-roseDeep rounded-2xl px-4 py-3 text-sm text-center font-medium">
+                وضع التعديل مفعّل: اضغط على أي نص لتعديله مباشرة، واضغط على أي صورة لاختيار صورة من جهازك.
+            </div>
+        </div>
+
+        <!-- 2. Hero / Dedication Section -->
+        <section class="max-w-3xl mx-auto px-4 pt-10 pb-12 text-center">
+            <div class="inline-block px-4 py-1.5 rounded-full bg-white/80 border border-goldSubtle/40 text-roseSoft text-xs sm:text-sm font-medium shadow-sm mb-5">
+                ❤️ هدية صغيرة من قلبي لي قلبك
+            </div>
+            
+            <h1 id="hero-title" contenteditable="false" class="font-amiri text-4xl sm:text-5xl md:text-6xl font-bold text-roseDeep leading-tight mb-5 drop-shadow-sm">
+                إلى ست الناس وست الحريم
+            </h1>
+
+            <p id="hero-subtitle" contenteditable="false" class="text-lg sm:text-xl md:text-2xl text-[#6A3E43] font-medium leading-relaxed max-w-2xl mx-auto">
+                قبل نهاية السنة حبيت أعمل هدية صغيرة بس عشانك
+            </p>
+
+            <!-- Decorative Divider -->
+            <div class="flex items-center justify-center gap-3 mt-8">
+                <span class="h-[1px] w-16 bg-gradient-to-l from-goldSubtle/60 to-transparent"></span>
+                <span class="text-roseDeep text-lg">❦</span>
+                <span class="h-[1px] w-16 bg-gradient-to-r from-goldSubtle/60 to-transparent"></span>
+            </div>
+        </section>
+
+        <!-- 3. Heartfelt Message Card -->
+        <section class="max-w-3xl mx-auto px-4 mb-16">
+            <div class="bg-creamCard rounded-3xl p-7 sm:p-10 shadow-[0_14px_40px_rgba(166,58,80,0.09)] border border-goldSubtle/30 relative overflow-hidden">
+                <!-- Subtle corner ornament -->
+                <div class="absolute top-3 left-3 text-goldSubtle/30 text-3xl select-none">❝</div>
+                
+                <h2 class="font-amiri text-2xl sm:text-3xl font-bold text-roseDeep mb-5 text-center">
+                    كلام من القلب...
+                </h2>
+
+                <div id="letter-body" contenteditable="false" class="space-y-4 text-base sm:text-lg leading-loose text-[#543235] text-center sm:text-right font-normal">
+                    <p>
+                        السنة دي مرت فيها حاجات كتير، بس أحلى وأسمح حاجة فيها هي وجودك جنبي، ضحكتك، وكلامك البيروق بالي وبيخلي الأيام الخشنة تبقى ساهلة وحلوة.
+                    </p>
+                    <p>
+                        إنتي فعلاً ست الناس وست الحريم، وربنا يديّك الصحة والسعادة وما يحرمني منك أبداً. قبل ما السنة دي تقفل صفحتها، حبيت أذكّرك إنك غالية شديد عندي، وإنو الجاي معاكِ أكيد حيكون أجمل.
+                    </p>
+                </div>
+
+                <div class="mt-7 pt-5 border-t border-roseSoft/20 flex items-center justify-center sm:justify-end gap-2 text-roseDeep font-amiri text-xl font-bold">
+                    <span id="letter-signature" contenteditable="false">بكل حب وتقدير ❤️</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. Photo Gallery Section -->
+        <section class="max-w-4xl mx-auto px-4 mb-20">
+            <div class="text-center mb-10">
+                <span class="text-roseSoft text-sm font-medium">ذكريات ما بتتنسي</span>
+                <h2 id="gallery-title" contenteditable="false" class="font-amiri text-3xl sm:text-4xl font-bold text-roseDeep mt-1">
+                    أقرب الصور والأيام لي قلبي
+                </h2>
+                <p class="text-xs sm:text-sm text-[#7A5155] mt-2">
+                    اضغطي على أي صورة عشان تضيفي صورتنا من جهازك، وعدّلي التعليق تحتها
+                </p>
+            </div>
+
+            <!-- 4 Polaroid Photo Slots -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-8 sm:gap-10 px-2">
+                <!-- Slot 1 -->
+                <div class="polaroid-card polaroid-tilt-1">
+                    <div class="photo-slot relative w-full aspect-[4/3] rounded-lg overflow-hidden bg-blush border border-roseSoft/25 cursor-pointer group" data-slot="0">
+                        <img id="img-0" src="https://placehold.co/600x450/FCE8E6/A63A50?text=+%D8%A3%D8%B6%D9%81+%D8%B5%D9%88%D8%B1%D8%A9" alt="ذكرى 1" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+                        <div class="absolute inset-0 bg-roseDeep/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-sm font-medium gap-2">
+                            <span>📷 تغيير الصورة</span>
+                        </div>
+                        <input type="file" accept="image/*" class="hidden file-input" data-target="img-0">
+                    </div>
+                    <p id="caption-0" contenteditable="false" class="mt-4 text-center font-amiri text-xl text-roseDeep font-bold">
+                        أول يوم ضحكنا فيهو من قلبنا
+                    </p>
+                </div>
+
+                <!-- Slot 2 -->
+                <div class="polaroid-card polaroid-tilt-2">
+                    <div class="photo-slot relative w-full aspect-[4/3] rounded-lg overflow-hidden bg-blush border border-roseSoft/25 cursor-pointer group" data-slot="1">
+                        <img id="img-1" src="https://placehold.co/600x450/F9E1E5/A63A50?text=+%D8%A3%D8%B6%D9%81+%D8%B5%D9%88%D8%B1%D8%A9" alt="ذكرى 2" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+                        <div class="absolute inset-0 bg-roseDeep/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-sm font-medium gap-2">
+                            <span>📷 تغيير الصورة</span>
+                        </div>
+                        <input type="file" accept="image/*" class="hidden file-input" data-target="img-1">
+                    </div>
+                    <p id="caption-1" contenteditable="false" class="mt-4 text-center font-amiri text-xl text-roseDeep font-bold">
+                        الونسة السمحا والقهوة الهادية
+                    </p>
+                </div>
+
+                <!-- Slot 3 -->
+                <div class="polaroid-card polaroid-tilt-3">
+                    <div class="photo-slot relative w-full aspect-[4/3] rounded-lg overflow-hidden bg-blush border border-roseSoft/25 cursor-pointer group" data-slot="2">
+                        <img id="img-2" src="https://placehold.co/600x450/FDEAE6/A63A50?text=+%D8%A3%D8%B6%D9%81+%D8%B5%D9%88%D8%B1%D8%A9" alt="ذكرى 3" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+                        <div class="absolute inset-0 bg-roseDeep/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-sm font-medium gap-2">
+                            <span>📷 تغيير الصورة</span>
+                        </div>
+                        <input type="file" accept="image/*" class="hidden file-input" data-target="img-2">
+                    </div>
+                    <p id="caption-2" contenteditable="false" class="mt-4 text-center font-amiri text-xl text-roseDeep font-bold">
+                        أحلى مشوار طلعناهو سوا
+                    </p>
+                </div>
+
+                <!-- Slot 4 -->
+                <div class="polaroid-card polaroid-tilt-4">
+                    <div class="photo-slot relative w-full aspect-[4/3] rounded-lg overflow-hidden bg-blush border border-roseSoft/25 cursor-pointer group" data-slot="3">
+                        <img id="img-3" src="https://placehold.co/600x450/F7DCE0/A63A50?text=+%D8%A3%D8%B6%D9%81+%D8%B5%D9%88%D8%B1%D8%A9" alt="ذكرى 4" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+                        <div class="absolute inset-0 bg-roseDeep/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-sm font-medium gap-2">
+                            <span>📷 تغيير الصورة</span>
+                        </div>
+                        <input type="file" accept="image/*" class="hidden file-input" data-target="img-3">
+                    </div>
+                    <p id="caption-3" contenteditable="false" class="mt-4 text-center font-amiri text-xl text-roseDeep font-bold">
+                        وصور تانية كتير لسه جاية ❤️
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. Interactive Date Invitation Section -->
+        <section class="max-w-2xl mx-auto px-4">
+            <div class="bg-gradient-to-br from-creamCard to-[#FDEAE6] rounded-3xl p-8 sm:p-10 shadow-[0_18px_45px_rgba(166,58,80,0.12)] border border-goldSubtle/40 text-center">
+                <div class="text-4xl mb-3">💌</div>
+                <h2 id="date-question" contenteditable="false" class="font-amiri text-3xl sm:text-4xl font-bold text-roseDeep mb-3">
+                    نطلع Date سوا قبل ما السنة تخلص؟
+                </h2>
+                <p id="date-subtext" contenteditable="false" class="text-[#6A3E43] text-base sm:text-lg mb-8">
+                    كل شيء جاهز، ناقص بس موافقتك واختيارك للمكان والمزاج
+                </p>
+
+                <!-- Choice Buttons -->
+                <div id="invite-buttons" class="flex flex-wrap items-center justify-center gap-4 min-h-[60px]">
+                    <button id="btn-yes" class="px-8 py-3.5 rounded-full bg-roseDeep text-white font-bold text-lg shadow-lg shadow-roseDeep/30 hover:bg-[#8E2F42] hover:scale-105 active:scale-95 transition-all cursor-pointer">
+                        أكيد طبعاً! ❤️
+                    </button>
+
+                    <button id="btn-think" class="px-7 py-3.5 rounded-full bg-white text-roseDeep border border-roseSoft/40 font-medium text-base shadow-sm cursor-pointer select-none">
+                        خليني أفكر
+                    </button>
+                </div>
+
+                <!-- Date Preference Selector (Revealed when clicking YES) -->
+                <div id="date-details" class="hidden mt-8 pt-7 border-t border-roseSoft/25 text-right transition-all duration-500">
+                    <div class="text-center mb-5">
+                        <span class="inline-block px-4 py-1 rounded-full bg-roseDeep/10 text-roseDeep font-bold text-sm">
+                            يا سلام! ده الكلام السمح والله 🥰
+                        </span>
+                        <p class="text-sm text-[#6A3E43] mt-2">اختاري الجو العاجبك:</p>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 mb-5">
+                        <button type="button" class="date-option p-3.5 rounded-2xl border border-roseSoft/35 bg-white text-roseDeep font-medium text-sm sm:text-base hover:border-roseDeep hover:bg-roseDeep/5 transition-all cursor-pointer flex items-center justify-center gap-2" data-value="قهوة وكافيه ☕">
+                            <span>قهوة وكافيه ☕</span>
+                        </button>
+                        <button type="button" class="date-option p-3.5 rounded-2xl border border-roseSoft/35 bg-white text-roseDeep font-medium text-sm sm:text-base hover:border-roseDeep hover:bg-roseDeep/5 transition-all cursor-pointer flex items-center justify-center gap-2" data-value="عشاء رومانسي 🍽️">
+                            <span>عشاء رومانسي 🍽️</span>
+                        </button>
+                        <button type="button" class="date-option p-3.5 rounded-2xl border border-roseSoft/35 bg-white text-roseDeep font-medium text-sm sm:text-base hover:border-roseDeep hover:bg-roseDeep/5 transition-all cursor-pointer flex items-center justify-center gap-2" data-value="مشوار هادئ 🚗">
+                            <span>مشوار هادئ 🚗</span>
+                        </button>
+                        <button type="button" class="date-option p-3.5 rounded-2xl border border-roseSoft/35 bg-white text-roseDeep font-medium text-sm sm:text-base hover:border-roseDeep hover:bg-roseDeep/5 transition-all cursor-pointer flex items-center justify-center gap-2" data-value="على مزاجك ✨">
+                            <span>على مزاجك ✨</span>
+                        </button>
+                    </div>
+
+                    <div class="mb-5">
+                        <label for="date-time-input" class="block text-sm font-medium text-[#6A3E43] mb-2">
+                            اليوم أو الوقت المناسب ليكِ (اختياري):
+                        </label>
+                        <input type="text" id="date-time-input" placeholder="مثال: يوم الجمعة بعد المغرب..." class="w-full px-4 py-3 rounded-xl border border-roseSoft/40 bg-white text-roseDeep focus:outline-none focus:ring-2 focus:ring-roseDeep/30 text-sm">
+                    </div>
+
+                    <button id="confirm-date-btn" class="w-full py-3.5 rounded-2xl bg-roseDeep text-white font-bold text-base shadow-md hover:bg-[#8E2F42] transition-all cursor-pointer">
+                        تأكيد الموعد ❤️
+                    </button>
+
+                    <div id="final-confirmation" class="hidden mt-5 p-4 rounded-2xl bg-white/90 border border-goldSubtle/50 text-center text-roseDeep font-medium text-sm sm:text-base">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="text-center mt-14 text-xs sm:text-sm text-roseSoft">
+            معمولة بكل حب لـ <span class="font-bold text-roseDeep">ست الناس وست الحريم</span> ✨
+        </footer>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            /* 1. Ambient Floating Hearts Background */
+            const heartsContainer = document.getElementById('hearts-bg');
+            const heartSymbols = ['❤️', '💖', '💕', '✨', '🌹'];
+
+            function spawnFloatingHeart() {
+                const heart = document.createElement('div');
+                heart.classList.add('floating-heart');
+                heart.textContent = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.fontSize = (Math.random() * 16 + 12) + 'px';
+                const duration = Math.random() * 6 + 7; // 7s to 13s
+                heart.style.animationDuration = duration + 's';
+                heartsContainer.appendChild(heart);
+
+                setTimeout(() => {
+                    heart.remove();
+                }, duration * 1000);
+            }
+
+            setInterval(spawnFloatingHeart, 900);
+            // Spawn a few immediately
+            for (let i = 0; i < 6; i++) {
+                setTimeout(spawnFloatingHeart, i * 250);
+            }
+
+            /* Helper: Toast Message Box (replaces alert) */
+            const toastBox = document.getElementById('toast-box');
+            const toastText = document.getElementById('toast-text');
+            let toastTimer;
+
+            function showToast(msg) {
+                toastText.textContent = msg;
+                toastBox.classList.remove('hidden');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    toastBox.classList.add('hidden');
+                }, 2800);
+            }
+
+            /* Helper: Heart/Confetti Burst Effect */
+            function createBurst(x, y, count = 22) {
+                const icons = ['❤️', '💖', '💕', '✨', '🌹', '🎉'];
+                for (let i = 0; i < count; i++) {
+                    const p = document.createElement('div');
+                    p.classList.add('burst-particle');
+                    p.textContent = icons[Math.floor(Math.random() * icons.length)];
+                    p.style.left = x + 'px';
+                    p.style.top = y + 'px';
+
+                    const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+                    const velocity = Math.random() * 140 + 70;
+                    const tx = Math.cos(angle) * velocity + 'px';
+                    const ty = Math.sin(angle) * velocity - 40 + 'px';
+                    const rot = (Math.random() * 90 - 45) + 'deg';
+
+                    p.style.setProperty('--tx', tx);
+                    p.style.setProperty('--ty', ty);
+                    p.style.setProperty('--rot', rot);
+
+                    document.body.appendChild(p);
+                    setTimeout(() => p.remove(), 1150);
+                }
+            }
+
+            /* 2. Envelope Open Interaction */
+            const envelopeTrigger = document.getElementById('envelope-trigger');
+            const envelopeScreen = document.getElementById('envelope-screen');
+            const mainContent = document.getElementById('main-content');
+
+            envelopeTrigger.addEventListener('click', (e) => {
+                envelopeTrigger.classList.add('opening');
+                const rect = envelopeTrigger.getBoundingClientRect();
+                createBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 26);
+
+                setTimeout(() => {
+                    envelopeScreen.classList.add('opened');
+                    mainContent.classList.remove('opacity-0');
+                }, 650);
+            });
+
+            /* 3. Edit Mode Toggle */
+            const toggleEditBtn = document.getElementById('toggle-edit-btn');
+            const editBtnLabel = document.getElementById('edit-btn-label');
+            const editBanner = document.getElementById('edit-banner');
+            const editableIds = [
+                'hero-title', 'hero-subtitle', 'letter-body', 'letter-signature',
+                'gallery-title', 'caption-0', 'caption-1', 'caption-2', 'caption-3',
+                'date-question', 'date-subtext'
+            ];
+            let isEditMode = false;
+
+            toggleEditBtn.addEventListener('click', () => {
+                isEditMode = !isEditMode;
+                document.body.classList.toggle('edit-mode-active', isEditMode);
+                editBanner.classList.toggle('hidden', !isEditMode);
+
+                editableIds.forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.setAttribute('contenteditable', isEditMode ? 'true' : 'false');
+                });
+
+                if (isEditMode) {
+                    editBtnLabel.textContent = 'حفظ التعديلات';
+                    toggleEditBtn.classList.add('bg-roseDeep', 'text-white');
+                    showToast('يمكنك الآن تعديل أي نص أو صورة');
+                } else {
+                    editBtnLabel.textContent = 'تعديل النصوص والصور';
+                    toggleEditBtn.classList.remove('bg-roseDeep', 'text-white');
+                    showToast('تم حفظ التعديلات بنجاح ✨');
+                }
+            });
+
+            /* 4. Photo Gallery Upload (FileReader) */
+            document.querySelectorAll('.photo-slot').forEach(slot => {
+                const fileInput = slot.querySelector('.file-input');
+                slot.addEventListener('click', () => {
+                    fileInput.click();
+                });
+
+                fileInput.addEventListener('change', (e) => {
+                    const file = e.target.files[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        const targetImgId = fileInput.getAttribute('data-target');
+                        const imgEl = document.getElementById(targetImgId);
+                        if (imgEl) {
+                            imgEl.src = event.target.result;
+                            showToast('تمت إضافة الصورة بنجاح ❤️');
+                        }
+                    };
+                    reader.readAsDataURL(file);
+                });
+            });
+
+            /* 5. Interactive Date Invitation */
+            const btnYes = document.getElementById('btn-yes');
+            const btnThink = document.getElementById('btn-think');
+            const dateDetails = document.getElementById('date-details');
+            const inviteButtons = document.getElementById('invite-buttons');
+
+            // Playful runaway "خليني أفكر" button
+            function dodgeButton() {
+                const maxX = 110;
+                const maxY = 55;
+                const randomX = (Math.random() - 0.5) * 2 * maxX;
+                const randomY = (Math.random() - 0.5) * 2 * maxY;
+                btnThink.style.transform = `translate(${randomX}px, ${randomY}px)`;
+            }
+
+            btnThink.addEventListener('mouseenter', dodgeButton);
+            btnThink.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                dodgeButton();
+            }, { passive: false });
+            btnThink.addEventListener('click', (e) => {
+                e.preventDefault();
+                dodgeButton();
+            });
+
+            // "أكيد طبعاً!" button
+            btnYes.addEventListener('click', (e) => {
+                const rect = btnYes.getBoundingClientRect();
+                createBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 30);
+                inviteButtons.classList.add('hidden');
+                dateDetails.classList.remove('hidden');
+            });
+
+            // Date Option Selector
+            let selectedMood = '';
+            document.querySelectorAll('.date-option').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.date-option').forEach(b => {
+                        b.classList.remove('bg-roseDeep', 'text-white', 'border-roseDeep');
+                        b.classList.add('bg-white', 'text-roseDeep');
+                    });
+                    btn.classList.remove('bg-white', 'text-roseDeep');
+                    btn.classList.add('bg-roseDeep', 'text-white', 'border-roseDeep');
+                    selectedMood = btn.getAttribute('data-value');
+                });
+            });
+
+            // Confirm Date Button
+            const confirmDateBtn = document.getElementById('confirm-date-btn');
+            const dateTimeInput = document.getElementById('date-time-input');
+            const finalConfirmation = document.getElementById('final-confirmation');
+
+            confirmDateBtn.addEventListener('click', (e) => {
+                const timeVal = dateTimeInput.value.trim();
+                const moodText = selectedMood || 'على مزاجك ✨';
+                const timePart = timeVal ? ` — الموعد: ${timeVal}` : '';
+
+                finalConfirmation.innerHTML = `
+                    <p class="font-bold text-base mb-1">تم تأكيد طلعتنا بنجاح! 🎉</p>
+                    <p>الاختيار: <span class="underline">${moodText}</span>${timePart}</p>
+                    <p class="mt-2 text-xs text-roseSoft">مستني اليوم ده بفارغ الصبر يا ست الناس ❤️</p>
+                `;
+                finalConfirmation.classList.remove('hidden');
+
+                const rect = confirmDateBtn.getBoundingClientRect();
+                createBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 24);
+                showToast('تم تأكيد الموعد بنجاح ❤️');
+            });
+        });
+    </script>
+</body>
+</html>
